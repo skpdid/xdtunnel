@@ -55,7 +55,7 @@ Untuk menambah VPS, tambahkan barisnya di repo `izin`.
 | OpenSSH | port 22 |
 | ePro WS | WebSocket proxy SSH |
 | UDPGW | badvpn 7300, 3 instance |
-| SlowDNS | dnstt (opsional, butuh domain NS) |
+| SlowDNS | dnstt-server ePro (opsional, butuh domain NS) |
 | Squid | proxy |
 | Fail2ban | proteksi brute force |
 | Vnstat | monitoring bandwidth |
@@ -85,6 +85,15 @@ Cek record yang perlu dibuat:
 bash /usr/local/sbin/setup-slowdns.sh --records
 ```
 
+Perintah lain:
+
+```bash
+bash /usr/local/sbin/setup-slowdns.sh --status       # cek status + pubkey
+bash /usr/local/sbin/setup-slowdns.sh --regen-key    # buat kunci baru
+bash /usr/local/sbin/setup-slowdns.sh --disable      # matikan service
+bash /usr/local/sbin/setup-slowdns.sh --xray-ns xr.domain.com   # jalur Xray
+```
+
 ## Setelah instalasi
 
 ```bash
@@ -97,10 +106,19 @@ journalctl -u xray -f     # log
 
 ```
 install.sh              installer utama
-setup-slowdns.sh        pemasang SlowDNS (dnstt)
+setup-slowdns.sh        pemasang SlowDNS (dnstt-server)
 config/                 config service (nginx, haproxy, xray, squid, ...)
 core/                   binary (xdtunnel, ws, badvpn, speedtest, dnstt)
 cron/                   cron job
 service/                systemd unit
 v1/menu.zip             panel menu
 ```
+
+## Kredit
+
+- **dnstt-server** — proyek [ePro](https://github.com/ePro-tech) untuk SlowDNS
+  over DNS tunnel. Binary di `core/dnstt-server-amd64` adalah build dengan
+  patch ePro; bukan buatan pihak lain.
+- **Xray core** — mod 25.10.15.
+- **badvpn** — UDPGW.
+- Menu dan konfigurasi — milik pemilik repo ini.

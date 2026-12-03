@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  setup-slowdns.sh — SlowDNS (dnstt) memakai binary 1FORCR
+#  setup-slowdns.sh — SlowDNS (dnstt-server) untuk XDTunnel
 #
-#  Menerapkan cara kerja SlowDNS 1FORCR ke VPS XDTunnel:
-#    - dnstt-server sc-fast25 (binary sama, checksum dipin)
+#  dnstt adalah proyek ePro (dnstt-server). Binary yang dipakai di sini
+#  adalah build dnstt-server dengan patch ePro:
 #    - bind UDP 53 langsung (butuh CAP_NET_BIND_SERVICE)
 #    - user sistem terpisah, key persisten lintas update
 #    - jalur SSH (dropbear) + opsional jalur Xray (domain NS kedua)
 #    - routes-file: ROUTE_SSH / ROUTE_XRAY bisa diubah tanpa restart
 #
-#  Beda dengan 1FORCR: tidak butuh sc-1forcr.env, service-gate, atau
-#  ssh-live/xray-live. Semua dependensi itu diganti default yang aman.
+#  Mandiri: tidak butuh env, service-gate, atau helper eksternal apa pun.
+#  Semua yang dibutuhkan dibuat sendiri oleh skrip ini.
 #
 #  Pakai:
 #    bash setup-slowdns.sh                          # pasang + nyalakan

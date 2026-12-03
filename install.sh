@@ -540,15 +540,18 @@ ins_epro() {
 slowdns() {
     print_install "Install service SlowDNS"
 
-    # Pakai setup-slowdns.sh kalau ada (dnstt 1FORCR), kalau tidak pakai
-    # slowdns.sh lama.
-    if wget -q --timeout=20 -O /tmp/setup-slowdns.sh "${hosting}/setup-slowdns.sh" 2>/dev/null; then
-        local args=(--ns "$NS_DOMAIN")
+    # setup-slowdns.sh disimpan permanen supaya bisa dipakai lagi untuk
+    # --status / --records / --regen-key setelah instalasi selesai.
+    if wget -q --timeout=20 -O /usr/local/sbin/setup-slowdns.sh \
+            "${hosting}/setup-slowdns.sh" 2>/dev/null; then
+        chmod +x /usr/local/sbin/setup-slowdns.sh
         if [[ -n "$NS_DOMAIN" ]]; then
-            bash /tmp/setup-slowdns.sh "${args[@]}" || print_warn "SlowDNS gagal dipasang"
+            bash /usr/local/sbin/setup-slowdns.sh --ns "$NS_DOMAIN" \
+                || print_warn "SlowDNS gagal dipasang"
             print_success "Service SlowDNS"
         else
             print_warn "Domain SlowDNS kosong — SlowDNS dilewati"
+            print_warn "Pasang nanti: bash /usr/local/sbin/setup-slowdns.sh --ns ns.domain.com"
         fi
     else
         print_warn "setup-slowdns.sh tidak ditemukan — SlowDNS dilewati"
