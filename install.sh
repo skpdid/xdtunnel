@@ -591,12 +591,53 @@ menu() {
     print_success "Menu"
 }
 
+# ============================================================================
+#  payload_shim — mux HTTPUpgrade + payload kamuflase (mode PROXY 1FTunnel)
+#
+#  Shim mendengarkan di 10007 dan menjadi pintu masuk untuk klien yang
+#  memakai payload custom (decoy + magic bytes). Klien httpupgrade biasa
+#  TIDAK lewat sini — mereka tetap lewat nginx 10100 seperti sebelumnya.
+#
+#  Alur:
+#    haproxy :443 -> nginx :10100 -> location ~ /payload -> shim :10007
+#                                 -> xray :2001x  (VLESS/VMESS/Trojan/SS)
+#                                 -> ws :10015    (SSH-WS)
+# ============================================================================
+payload_shim() {
+    print_install "Menginstall Payload Shim (mode PROXY)"
+
+    fetch "${hosting}/core/xd-payload-shim-${ARCH}.gz" /tmp/xd-payload-shim.gz
+    gzip -dc /tmp/xd-payload-shim.gz > /usr/local/bin/xd-payload-shim \
+        || die "ekstrak shim gagal"
+    chmod +x /usr/local/bin/xd-payload-shim
+    rm -f /tmp/xd-payload-shim.gz
+
+    fetch "${hosting}/config/xd-payload-shim.env" /etc/xd-payload-shim.env
+    chmod 644 /etc/xd-payload-shim.env
+
+    fetch "${hosting}/service/xd-payload-shim.service" \
+        /etc/systemd/system/xd-payload-shim.service
+    chmod 644 /etc/systemd/system/xd-payload-shim.service
+
+    # SHIM_MAGIC dan SHIM_101 sengaja TIDAK ditulis ke .env.
+    # systemd membaca EnvironmentFile secara literal (tanpa unescape shell),
+    # jadi menulis "\r\n" di sana akan terkirim sebagai backslash mentah dan
+    # merusak banner 101. Nilai default ada di dalam binary (raw string Go).
+
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    systemctl enable xd-payload-shim >/dev/null 2>&1 || true
+    systemctl restart xd-payload-shim >/dev/null 2>&1 \
+        || print_warn "xd-payload-shim gagal start"
+
+    print_success "Payload Shim"
+}
+
 enable_services() {
     print_install "Enable & Restart All Service"
     local svc
     local -a services=(
         openvpn cron nginx haproxy xray rc-local dropbear netfilter-persistent
-        fail2ban ws udpgw-1 udpgw-2 udpgw-3
+        fail2ban ws xd-payload-shim udpgw-1 udpgw-2 udpgw-3
     )
     systemctl daemon-reload >/dev/null 2>&1 || true
     for svc in "${services[@]}"; do
@@ -625,6 +666,7 @@ install_all() {
     ins_epro
     slowdns
     menu
+    payload_shim
     enable_services
 }
 

@@ -54,6 +54,7 @@ Untuk menambah VPS, tambahkan barisnya di repo `izin`.
 | Dropbear | SSH port 109, dibangun dari source |
 | OpenSSH | port 22 |
 | ePro WS | WebSocket proxy SSH |
+| Payload Shim | HTTPUpgrade + payload kamuflase (mode PROXY), port 10007 |
 | UDPGW | badvpn 7300, 3 instance |
 | SlowDNS | dnstt-server ePro (opsional, butuh domain NS) |
 | Squid | proxy |
@@ -108,11 +109,43 @@ journalctl -u xray -f     # log
 install.sh              installer utama
 setup-slowdns.sh        pemasang SlowDNS (dnstt-server)
 config/                 config service (nginx, haproxy, xray, squid, ...)
-core/                   binary (xdtunnel, ws, badvpn, speedtest, dnstt)
+core/                   binary (xdtunnel, ws, badvpn, speedtest, dnstt, shim)
 cron/                   cron job
 service/                systemd unit
 v1/menu.zip             panel menu
 ```
+
+## Payload Shim (mode PROXY)
+
+Shim adalah **pintu masuk langsung** di port `10007`, bukan di belakang nginx.
+Alur mode PROXY memakai satu koneksi TCP dengan tiga tahap:
+
+```
+GET /            -> 200  (decoy)
+PATCH /          -> 101  (upgrade)
+HTTP/ 69         -> magic
+GET /<path>      -> request asli klien
+```
+
+Proxy HTTP di depan shim memecah tahap itu menjadi koneksi terpisah sehingga
+alur rusak. Ini sudah diuji dengan nginx dan gagal, jadi shim didengarkan
+langsung di `0.0.0.0:10007`.
+
+| Path | Tujuan |
+|---|---|
+| `/vless-upgrade` | Xray `20013` |
+| `/vmess-upgrade` | Xray `20014` |
+| `/trojan-upgrade` | Xray `20015` |
+| `/shadowsocks-upgrade` | Xray `20016` |
+| lainnya | ePro `ws` `10015` (SSH-WS) |
+
+Klien httpupgrade **biasa** (tanpa decoy/magic) tetap jalan lewat jalur ini —
+shim hanya membuang magic bila memang ada.
+
+Konfigurasi: `/etc/xd-payload-shim.env`. Nilai `SHIM_MAGIC` dan `SHIM_101`
+sengaja tidak ditulis di sana: systemd membaca EnvironmentFile secara literal,
+sehingga `\r\n` akan terkirim sebagai backslash mentah dan merusak banner 101.
+Keduanya memakai default di dalam binary.
 
 ## Kredit
 

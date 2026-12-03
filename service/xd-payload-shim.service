@@ -1,0 +1,17 @@
+[Unit]
+Description=XD Payload Shim (HTTPUpgrade + payload kamuflase)
+Documentation=https://github.com/skpdid/xdtunnel
+After=network.target nginx.service ws.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/xd-payload-shim.env
+ExecStart=/usr/local/bin/xd-payload-shim
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
