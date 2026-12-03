@@ -215,6 +215,109 @@
         "destOverride": ["http", "tls"]
       },
       "tag": "shadowsocks-grpc"
+    },
+    {
+      "listen": "127.0.0.1",
+      "port": 20013,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "email": "xd-tunnel-vpns",
+            "id": "xxxx"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "httpupgradeSettings": {
+          "path": "/vless-upgrade"
+        },
+        "network": "httpupgrade",
+        "security": "none"
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls"]
+      },
+      "tag": "vless-upgrade"
+    },
+    {
+      "listen": "127.0.0.1",
+      "port": 20014,
+      "protocol": "vmess",
+      "settings": {
+        "clients": [
+          {
+            "email": "xd-tunnel-vpns",
+            "id": "xxxx"
+          }
+        ]
+      },
+      "streamSettings": {
+        "httpupgradeSettings": {
+          "path": "/vmess-upgrade"
+        },
+        "network": "httpupgrade",
+        "security": "none"
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls"]
+      },
+      "tag": "vmess-upgrade"
+    },
+    {
+      "listen": "127.0.0.1",
+      "port": 20015,
+      "protocol": "trojan",
+      "settings": {
+        "clients": [
+          {
+            "email": "xd-tunnel-vpns",
+            "password": "xxxx"
+          }
+        ]
+      },
+      "streamSettings": {
+        "httpupgradeSettings": {
+          "path": "/trojan-upgrade"
+        },
+        "network": "httpupgrade",
+        "security": "none"
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls"]
+      },
+      "tag": "trojan-upgrade"
+    },
+    {
+      "listen": "127.0.0.1",
+      "port": 20016,
+      "protocol": "shadowsocks",
+      "settings": {
+        "clients": [
+          {
+            "email": "xd-tunnel-vpns",
+            "method": "chacha20-ietf-poly1305",
+            "password": "xxxx"
+          }
+        ],
+        "network": "tcp,udp"
+      },
+      "streamSettings": {
+        "httpupgradeSettings": {
+          "path": "/shadowsocks-upgrade"
+        },
+        "network": "httpupgrade",
+        "security": "none"
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls"]
+      },
+      "tag": "shadowsocks-upgrade"
     }
   ],
   "log": {
